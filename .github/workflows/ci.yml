@@ -1,0 +1,22 @@
+name: CI (Node 20 & 22 Matrix)
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: ["20", "22"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+      - name: Run CommonJS unit tests
+        run: node --test test.cjs
+      - name: Smoke-test ES Module import
+        run: node --input-type=module -e "import { toSvg } from './index.mjs'; const s = toSvg('PayDesk'); if (!s.endsWith('</svg>')) process.exit(1); console.log('ESM_OK', s.length);"
