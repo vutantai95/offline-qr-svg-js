@@ -23,3 +23,17 @@ test("Renders crisp standalone SVG markup", () => {
   assert.ok(svg.includes('shape-rendering="crispEdges"'));
   assert.ok(svg.endsWith("</svg>"));
 });
+
+test("Encodes UTF-8 multibyte text and applies custom fg/bg colors", () => {
+  const svg = toSvg("Thanh toán VietQR #2026", { quiet: 4, fg: "#0f172a", bg: "#f8fafc" });
+  assert.ok(svg.includes('fill="#0f172a"'));
+  assert.ok(svg.includes('fill="#f8fafc"'));
+  assert.ok(svg.endsWith("</svg>"));
+});
+
+test("ESM entrypoint matches CJS SVG output byte-for-byte", async () => {
+  const esm = await import("./index.mjs");
+  const sample = "https://vutantai95.github.io/paydesk-tools/";
+  assert.equal(esm.toSvg(sample, { quiet: 2 }), toSvg(sample, { quiet: 2 }));
+});
+
